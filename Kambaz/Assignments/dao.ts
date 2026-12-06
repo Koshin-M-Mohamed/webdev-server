@@ -1,27 +1,23 @@
 import { v4 as uuidv4 } from "uuid";
-import type Database from "../Database";
+import model from "./model";
 
-type Assignment = (typeof Database.assignments)[number];
-
-export default function AssignmentsDao(db: typeof Database) {
+export default function AssignmentsDao() {
   function findAssignmentsForCourse(courseId: string) {
-    return db.assignments.filter((assignment) => assignment.course === courseId);
+    return model.find({ course: courseId });
   }
 
-  function createAssignment(assignment: Omit<Assignment, "_id">) {
-    const created = { ...assignment, _id: uuidv4() };
-    db.assignments = [...db.assignments, created];
-    return created;
+  function createAssignment(assignment) {
+    const newAssignment = { ...assignment, _id: uuidv4() };
+    return model.create(newAssignment);
   }
 
-  function updateAssignment(assignmentId: string, updates: Partial<Omit<Assignment, "_id" | "course">>) {
-    const assignment = db.assignments.find((item) => item._id === assignmentId);
-    if (!assignment) return;
-    return Object.assign(assignment, updates, { _id: assignmentId, course: assignment.course });
+  async function updateAssignment(assignmentId: string, assignmentUpdates) {
+    const status = await model.updateOne({ _id: assignmentId }, { $set: assignmentUpdates });
+    return status.matchedCount > 0 ? model.findById(assignmentId) : null;
   }
 
   function deleteAssignment(assignmentId: string) {
-    db.assignments = db.assignments.filter((assignment) => assignment._id !== assignmentId);
+    return model.deleteOne({ _id: assignmentId });
   }
 
   return { findAssignmentsForCourse, createAssignment, updateAssignment, deleteAssignment };

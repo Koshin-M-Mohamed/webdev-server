@@ -1,30 +1,35 @@
+import model from "./model";
 import { v4 as uuidv4 } from "uuid";
-import type Database from "../Database";
 
-type Module = (typeof Database.modules)[number];
-type NewModule = Pick<Module, "name" | "course"> &
-  Partial<Pick<Module, "description" | "lessons">>;
-
-export default function ModulesDao(db: typeof Database) {
-  function findModulesForCourse(courseId: string) {
-    return db.modules.filter((module) => module.course === courseId);
+export default function ModulesDao() {
+  function findModulesForCourse(courseId) {
+    return model.find({ course: courseId });
   }
 
-  function createModule(module: NewModule) {
-    const newModule = { description: "", lessons: [], ...module, _id: uuidv4() };
-    db.modules = [...db.modules, newModule];
-    return newModule;
+  function createModule(module) {
+    const newModule = {
+      ...module,
+      _id: uuidv4(),
+    };
+
+    return model.create(newModule);
   }
 
-  function deleteModule(moduleId: string) {
-    db.modules = db.modules.filter((module) => module._id !== moduleId);
+  function deleteModule(moduleId) {
+    return model.deleteOne({ _id: moduleId });
   }
 
-  function updateModule(moduleId: string, moduleUpdates: Partial<Omit<Module, "_id">>) {
-    const module = db.modules.find((module) => module._id === moduleId);
-    if (!module) return;
-    return Object.assign(module, moduleUpdates, { _id: moduleId });
+  function updateModule(moduleId, moduleUpdates) {
+    return model.updateOne(
+      { _id: moduleId },
+      { $set: moduleUpdates }
+    );
   }
 
-  return { findModulesForCourse, createModule, deleteModule, updateModule };
+  return {
+    findModulesForCourse,
+    createModule,
+    deleteModule,
+    updateModule,
+  };
 }

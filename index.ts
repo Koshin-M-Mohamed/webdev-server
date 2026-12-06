@@ -5,7 +5,7 @@ import cors from "cors";
 import session, { type SessionOptions } from "express-session";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
-import db from "./Kambaz/Database";
+import Lab6 from "./Lab6/index";
 import UserRoutes from "./Kambaz/Users/routes";
 import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
@@ -42,10 +42,11 @@ app.use(session(sessionOptions));
 app.use(express.json());
 
 Lab5(app);
+Lab6(app);
 Hello(app);
 UserRoutes(app);
-CourseRoutes(app, db);
-ModuleRoutes(app, db);
-AssignmentRoutes(app, db);
+CourseRoutes(app);
+ModuleRoutes(app);
+AssignmentRoutes(app);
 
 app.listen(Number(process.env.PORT || 4000), "0.0.0.0");

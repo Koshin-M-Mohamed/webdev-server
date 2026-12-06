@@ -1,21 +1,22 @@
 import type { Express, Request, Response } from "express";
-import type Database from "../Database";
 import AssignmentsDao from "./dao";
 
-export default function AssignmentRoutes(app: Express, db: typeof Database) {
-  const dao = AssignmentsDao(db);
+export default function AssignmentRoutes(app: Express) {
+  const dao = AssignmentsDao();
 
-  const findAssignmentsForCourse = (req: Request<{ courseId: string }>, res: Response) => {
-    res.json(dao.findAssignmentsForCourse(req.params.courseId));
+  const findAssignmentsForCourse = async (req: Request<{ courseId: string }>, res: Response) => {
+    const assignments = await dao.findAssignmentsForCourse(req.params.courseId);
+    res.json(assignments);
   };
 
-  const createAssignmentForCourse = (req: Request<{ courseId: string }>, res: Response) => {
-    const assignment = { ...req.body, course: req.params.courseId };
-    res.json(dao.createAssignment(assignment));
+  const createAssignmentForCourse = async (req: Request<{ courseId: string }>, res: Response) => {
+    const assignment = await dao.createAssignment({ ...req.body, course: req.params.courseId });
+    res.json(assignment);
   };
 
-  const updateAssignment = (req: Request<{ assignmentId: string }>, res: Response) => {
-    const assignment = dao.updateAssignment(req.params.assignmentId, req.body);
+  const updateAssignment = async (req: Request<{ assignmentId: string }>, res: Response) => {
+    const { _id, course, ...updates } = req.body ?? {};
+    const assignment = await dao.updateAssignment(req.params.assignmentId, updates);
     if (!assignment) {
       res.sendStatus(404);
       return;
@@ -23,8 +24,8 @@ export default function AssignmentRoutes(app: Express, db: typeof Database) {
     res.json(assignment);
   };
 
-  const deleteAssignment = (req: Request<{ assignmentId: string }>, res: Response) => {
-    dao.deleteAssignment(req.params.assignmentId);
+  const deleteAssignment = async (req: Request<{ assignmentId: string }>, res: Response) => {
+    await dao.deleteAssignment(req.params.assignmentId);
     res.sendStatus(200);
   };
 
