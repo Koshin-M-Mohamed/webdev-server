@@ -10,11 +10,13 @@ import UserRoutes from "./Kambaz/Users/routes";
 import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
+import seedKambazDatabase from "./Kambaz/Database/seed";
 
 const CONNECTION_STRING =
   process.env.DATABASE_CONNECTION_STRING ||
   "mongodb://127.0.0.1:27017/kambaz";
 await mongoose.connect(CONNECTION_STRING);
+await seedKambazDatabase();
 
 const app = express();
 app.use(cors({
