@@ -1,34 +1,50 @@
+import model from "./model";
 import { v4 as uuidv4 } from "uuid";
-import type Database from "../Database";
 
-export type User = (typeof Database.users)[number] & { dob?: string };
+export default function UsersDao() {
+  const findAllUsers = () => model.find();
 
-export default function UsersDao(db: typeof Database) {
-  let { users }: { users: User[] } = db;
+  const findUsersByRole = (role) => model.find({ role });
 
-  const findUserByCredentials = (username: string, password: string) =>
-    users.find((user) => user.username === username && user.password === password);
+  const findUsersByPartialName = (partialName) => {
+    const regex = new RegExp(partialName, "i");
 
-  const createUser = (user: Omit<User, "_id">) => {
-    const newUser = { ...user, _id: uuidv4() };
-    users = [...users, newUser];
-    return newUser;
+    return model.find({
+      $or: [
+        { firstName: { $regex: regex } },
+        { lastName: { $regex: regex } },
+      ],
+    });
   };
 
-  const findUserByUsername = (username: string) =>
-    users.find((user) => user.username === username);
+  const findUserById = (userId) => model.findById(userId);
 
-  const findUserById = (userId: string) =>
-    users.find((user) => user._id === userId);
+  const findUserByUsername = (username) =>
+    model.findOne({ username: username });
 
-  const updateUser = (userId: string, user: User) =>
-    (users = users.map((u) => (u._id === userId ? user : u)));
+  const findUserByCredentials = (username, password) =>
+    model.findOne({ username, password });
+
+  const updateUser = (userId, user) =>
+    model.updateOne({ _id: userId }, { $set: user });
+
+  const deleteUser = (userId) =>
+    model.findByIdAndDelete(userId);
+
+  const createUser = (user) => {
+    const newUser = { ...user, _id: uuidv4() };
+    return model.create(newUser);
+  };
 
   return {
-    findUserByCredentials,
     createUser,
-    findUserByUsername,
+    findAllUsers,
+    findUsersByRole,
+    findUsersByPartialName,
     findUserById,
+    findUserByUsername,
+    findUserByCredentials,
     updateUser,
+    deleteUser,
   };
 }
